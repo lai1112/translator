@@ -1,0 +1,671 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>译典 - 翻译 & 名词解释</title>
+    <script src="https://unpkg.com/vue@3/dist/vue.global.prod.js"></script>
+    <style>
+        :root {
+            --bg: #f5f5f7;
+            --card: #ffffff;
+            --text: #1d1d1f;
+            --text-secondary: #6e6e73;
+            --accent: #4f46e5;
+            --accent-light: #eef2ff;
+            --border: #e5e5e7;
+            --shadow: 0 1px 3px rgba(0,0,0,0.06), 0 1px 2px rgba(0,0,0,0.04);
+            --shadow-md: 0 4px 16px rgba(0,0,0,0.08), 0 2px 4px rgba(0,0,0,0.04);
+            --radius: 14px;
+            --radius-sm: 10px;
+            --transition: 0.2s cubic-bezier(0.4, 0, 0.2, 1);
+        }
+
+        * { margin: 0; padding: 0; box-sizing: border-box; }
+
+        body {
+            font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", "PingFang SC", "Hiragino Sans GB", "Microsoft YaHei", sans-serif;
+            background: var(--bg);
+            color: var(--text);
+            min-height: 100vh;
+            -webkit-font-smoothing: antialiased;
+        }
+
+        /* ========== Header ========== */
+        .header {
+            background: rgba(255,255,255,0.72);
+            backdrop-filter: blur(20px) saturate(180%);
+            -webkit-backdrop-filter: blur(20px) saturate(180%);
+            border-bottom: 1px solid var(--border);
+            position: sticky;
+            top: 0;
+            z-index: 100;
+            padding: 0 24px;
+        }
+
+        .header-inner {
+            max-width: 960px;
+            margin: 0 auto;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            height: 56px;
+        }
+
+        .logo {
+            font-size: 20px;
+            font-weight: 700;
+            letter-spacing: -0.3px;
+            background: linear-gradient(135deg, #4f46e5, #7c3aed);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            background-clip: text;
+        }
+
+        .nav-tabs {
+            display: flex;
+            gap: 4px;
+            background: #f3f4f6;
+            border-radius: 10px;
+            padding: 3px;
+        }
+
+        .nav-tab {
+            padding: 7px 18px;
+            border-radius: 8px;
+            font-size: 14px;
+            font-weight: 500;
+            cursor: pointer;
+            border: none;
+            background: transparent;
+            color: var(--text-secondary);
+            transition: var(--transition);
+            white-space: nowrap;
+        }
+
+        .nav-tab.active {
+            background: #fff;
+            color: var(--text);
+            box-shadow: 0 1px 2px rgba(0,0,0,0.06);
+        }
+
+        .nav-tab:hover:not(.active) {
+            color: var(--text);
+            background: rgba(255,255,255,0.5);
+        }
+
+        /* ========== Main ========== */
+        .main {
+            max-width: 960px;
+            margin: 0 auto;
+            padding: 32px 24px 64px;
+        }
+
+        /* ========== Translate ========== */
+        .translate-container {
+            display: flex;
+            gap: 16px;
+            align-items: stretch;
+        }
+
+        @media (max-width: 700px) {
+            .translate-container {
+                flex-direction: column;
+            }
+        }
+
+        .translate-panel {
+            flex: 1;
+            background: var(--card);
+            border-radius: var(--radius);
+            box-shadow: var(--shadow);
+            padding: 20px;
+            display: flex;
+            flex-direction: column;
+            gap: 12px;
+        }
+
+        .panel-header {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 8px;
+        }
+
+        .lang-select {
+            padding: 8px 12px;
+            border-radius: 8px;
+            border: 1px solid var(--border);
+            font-size: 13px;
+            background: #fafafa;
+            color: var(--text);
+            cursor: pointer;
+            outline: none;
+            transition: var(--transition);
+            font-family: inherit;
+        }
+
+        .lang-select:focus {
+            border-color: var(--accent);
+            box-shadow: 0 0 0 3px rgba(79,70,229,0.1);
+        }
+
+        .text-area {
+            flex: 1;
+            min-height: 200px;
+            padding: 14px;
+            border-radius: var(--radius-sm);
+            border: 1px solid var(--border);
+            font-size: 15px;
+            line-height: 1.7;
+            resize: vertical;
+            outline: none;
+            font-family: inherit;
+            transition: var(--transition);
+            background: #fafafa;
+        }
+
+        .text-area:focus {
+            border-color: var(--accent);
+            box-shadow: 0 0 0 3px rgba(79,70,229,0.1);
+            background: #fff;
+        }
+
+        .text-area.output {
+            background: #fafafa;
+            color: var(--text);
+        }
+
+        .char-count {
+            font-size: 12px;
+            color: var(--text-secondary);
+            text-align: right;
+        }
+
+        .swap-btn-wrap {
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            flex-shrink: 0;
+        }
+
+        .swap-btn {
+            width: 40px;
+            height: 40px;
+            border-radius: 50%;
+            border: 1px solid var(--border);
+            background: var(--card);
+            cursor: pointer;
+            font-size: 18px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            transition: var(--transition);
+            color: var(--text-secondary);
+            box-shadow: var(--shadow);
+        }
+
+        .swap-btn:hover {
+            background: var(--accent-light);
+            color: var(--accent);
+            border-color: var(--accent);
+            transform: rotate(180deg);
+        }
+
+        .translate-btn {
+            margin-top: 16px;
+            width: 100%;
+            padding: 14px;
+            border-radius: var(--radius-sm);
+            border: none;
+            background: var(--accent);
+            color: #fff;
+            font-size: 15px;
+            font-weight: 600;
+            cursor: pointer;
+            transition: var(--transition);
+            font-family: inherit;
+            letter-spacing: 0.2px;
+        }
+
+        .translate-btn:hover {
+            background: #4338ca;
+            box-shadow: 0 4px 12px rgba(79,70,229,0.3);
+            transform: translateY(-1px);
+        }
+
+        .translate-btn:active {
+            transform: translateY(0);
+        }
+
+        .translate-btn:disabled {
+            opacity: 0.5;
+            cursor: not-allowed;
+            transform: none;
+            box-shadow: none;
+        }
+
+        .copy-btn {
+            padding: 6px 14px;
+            border-radius: 8px;
+            border: 1px solid var(--border);
+            background: #fff;
+            cursor: pointer;
+            font-size: 12px;
+            color: var(--text-secondary);
+            transition: var(--transition);
+            font-family: inherit;
+        }
+
+        .copy-btn:hover {
+            background: var(--accent-light);
+            color: var(--accent);
+            border-color: var(--accent);
+        }
+
+        .copied-tip {
+            font-size: 12px;
+            color: #10b981;
+            font-weight: 500;
+        }
+
+        /* ========== Glossary ========== */
+        .glossary-search-wrap {
+            position: relative;
+            margin-bottom: 24px;
+        }
+
+        .glossary-search {
+            width: 100%;
+            padding: 14px 18px 14px 48px;
+            border-radius: var(--radius);
+            border: 1px solid var(--border);
+            font-size: 16px;
+            outline: none;
+            background: var(--card);
+            box-shadow: var(--shadow);
+            transition: var(--transition);
+            font-family: inherit;
+        }
+
+        .glossary-search:focus {
+            border-color: var(--accent);
+            box-shadow: 0 0 0 3px rgba(79,70,229,0.1), var(--shadow-md);
+        }
+
+        .search-icon {
+            position: absolute;
+            left: 16px;
+            top: 50%;
+            transform: translateY(-50%);
+            font-size: 18px;
+            color: var(--text-secondary);
+            pointer-events: none;
+        }
+
+        .glossary-result-count {
+            font-size: 13px;
+            color: var(--text-secondary);
+            margin-bottom: 16px;
+        }
+
+        .term-cards {
+            display: grid;
+            gap: 12px;
+        }
+
+        .term-card {
+            background: var(--card);
+            border-radius: var(--radius);
+            padding: 20px 24px;
+            box-shadow: var(--shadow);
+            transition: var(--transition);
+            border: 1px solid transparent;
+            cursor: default;
+        }
+
+        .term-card:hover {
+            box-shadow: var(--shadow-md);
+            border-color: var(--border);
+        }
+
+        .term-name {
+            font-size: 18px;
+            font-weight: 600;
+            margin-bottom: 6px;
+            color: var(--accent);
+            letter-spacing: -0.2px;
+        }
+
+        .term-category {
+            display: inline-block;
+            padding: 3px 10px;
+            border-radius: 20px;
+            font-size: 11px;
+            font-weight: 500;
+            background: var(--accent-light);
+            color: var(--accent);
+            margin-bottom: 10px;
+        }
+
+        .term-definition {
+            font-size: 14px;
+            line-height: 1.8;
+            color: #444;
+        }
+
+        .term-related {
+            margin-top: 8px;
+            font-size: 12px;
+            color: var(--text-secondary);
+        }
+
+        .highlight {
+            background: #fef08a;
+            padding: 1px 3px;
+            border-radius: 3px;
+        }
+
+        /* ========== Empty State ========== */
+        .empty-state {
+            text-align: center;
+            padding: 60px 20px;
+            color: var(--text-secondary);
+        }
+
+        .empty-icon {
+            font-size: 48px;
+            margin-bottom: 16px;
+            opacity: 0.6;
+        }
+
+        .empty-text {
+            font-size: 15px;
+        }
+
+        /* ========== Fade transition ========== */
+        .fade-enter-active, .fade-leave-active {
+            transition: opacity 0.2s ease, transform 0.2s ease;
+        }
+        .fade-enter-from, .fade-leave-to {
+            opacity: 0;
+            transform: translateY(8px);
+        }
+    </style>
+</head>
+<body>
+    <div id="app">
+        <!-- Header -->
+        <header class="header">
+            <div class="header-inner">
+                <span class="logo">📖 译典</span>
+                <nav class="nav-tabs">
+                    <button
+                        class="nav-tab" :class="{ active: activeTab === 'translate' }"
+                        @click="activeTab = 'translate'"
+                    >🌐 翻译</button>
+                    <button
+                        class="nav-tab" :class="{ active: activeTab === 'glossary' }"
+                        @click="activeTab = 'glossary'"
+                    >📚 名词解释</button>
+                </nav>
+            </div>
+        </header>
+
+        <!-- Main Content -->
+        <main class="main">
+            <!-- ==================== 翻译面板 ==================== -->
+            <transition name="fade">
+            <div v-if="activeTab === 'translate'" key="translate">
+                <div class="translate-container">
+                    <!-- 输入面板 -->
+                    <div class="translate-panel">
+                        <div class="panel-header">
+                            <select class="lang-select" v-model="sourceLang">
+                                <option v-for="l in languages" :key="l.code" :value="l.code">{{ l.label }}</option>
+                            </select>
+                            <span class="char-count">{{ sourceText.length }} 字</span>
+                        </div>
+                        <textarea
+                            class="text-area"
+                            v-model="sourceText"
+                            placeholder="输入要翻译的文字..."
+                            @keydown.ctrl.enter="doTranslate"
+                        ></textarea>
+                    </div>
+
+                    <!-- 交换按钮 -->
+                    <div class="swap-btn-wrap">
+                        <button class="swap-btn" @click="swapLangs" title="交换语言">⇄</button>
+                    </div>
+
+                    <!-- 输出面板 -->
+                    <div class="translate-panel">
+                        <div class="panel-header">
+                            <select class="lang-select" v-model="targetLang">
+                                <option v-for="l in languages" :key="l.code" :value="l.code">{{ l.label }}</option>
+                            </select>
+                            <button class="copy-btn" @click="copyResult" v-if="translatedText">📋 复制</button>
+                            <span class="copied-tip" v-if="showCopied">✓ 已复制</span>
+                        </div>
+                        <div
+                            class="text-area output"
+                            style="min-height: 200px; padding: 14px; border-radius: 10px; border: 1px solid #e5e5e7; line-height: 1.7;"
+                        >{{ translatedText || '翻译结果将显示在这里...' }}</div>
+                        <span class="char-count" v-if="translatedText">{{ translatedText.length }} 字</span>
+                    </div>
+                </div>
+
+                <button
+                    class="translate-btn"
+                    @click="doTranslate"
+                    :disabled="!sourceText.trim() || translating"
+                >
+                    {{ translating ? '翻译中...' : '翻译' }}（Ctrl + Enter）
+                </button>
+                <div style="text-align:center;margin-top:8px;font-size:12px;color:#999;">
+                    翻译服务由 MyMemory 提供
+                </div>
+            </div>
+            </transition>
+
+            <!-- ==================== 名词解释面板 ==================== -->
+            <transition name="fade">
+            <div v-if="activeTab === 'glossary'" key="glossary">
+                <div class="glossary-search-wrap">
+                    <span class="search-icon">🔍</span>
+                    <input
+                        class="glossary-search"
+                        v-model="glossarySearch"
+                        type="text"
+                        placeholder="搜索名词，如：API、块链、UI..."
+                        autofocus
+                    >
+                </div>
+                <p class="glossary-result-count" v-if="glossarySearch.trim()">
+                    找到 <strong>{{ filteredTerms.length }}</strong> 个相关词条
+                </p>
+                <div class="term-cards" v-if="filteredTerms.length > 0">
+                    <div class="term-card" v-for="term in filteredTerms" :key="term.name">
+                        <div class="term-name" v-html="highlightMatch(term.name, glossarySearch)"></div>
+                        <span class="term-category">{{ term.category }}</span>
+                        <div class="term-definition" v-html="highlightMatch(term.definition, glossarySearch)"></div>
+                        <div class="term-related" v-if="term.related">
+                            🔗 相关：{{ term.related }}
+                        </div>
+                    </div>
+                </div>
+                <div class="empty-state" v-else-if="glossarySearch.trim()">
+                    <div class="empty-icon">🔎</div>
+                    <div class="empty-text">没有找到匹配的词条，试试其他关键词</div>
+                </div>
+                <div class="empty-state" v-else>
+                    <div class="empty-icon">📖</div>
+                    <div class="empty-text">输入关键词搜索名词解释</div>
+                    <div style="margin-top:12px;font-size:13px;color:#bbb;">
+                        热门：API · 块链 · UI/UX · 人工智能 · 云计算 · 开源
+                    </div>
+                </div>
+            </div>
+            </transition>
+        </main>
+    </div>
+
+    <script>
+        const { createApp, ref, computed } = Vue
+
+        createApp({
+            setup() {
+                // ========== 状态 ==========
+                const activeTab = ref('translate')
+                const sourceText = ref('')
+                const translatedText = ref('')
+                const sourceLang = ref('zh-CN')
+                const targetLang = ref('en')
+                const translating = ref(false)
+                const showCopied = ref(false)
+                const glossarySearch = ref('')
+
+                // ========== 语言列表 ==========
+                const languages = [
+                    { code: 'zh-CN', label: '中文（简体）' },
+                    { code: 'zh-TW', label: '中文（繁体）' },
+                    { code: 'en', label: 'English' },
+                    { code: 'ja', label: '日本語' },
+                    { code: 'ko', label: '한국어' },
+                    { code: 'fr', label: 'Français' },
+                    { code: 'de', label: 'Deutsch' },
+                    { code: 'es', label: 'Español' },
+                    { code: 'pt', label: 'Português' },
+                    { code: 'ru', label: 'Русский' },
+                    { code: 'it', label: 'Italiano' },
+                    { code: 'th', label: 'ไทย' },
+                    { code: 'vi', label: 'Tiếng Việt' },
+                    { code: 'ar', label: 'العربية' },
+                ]
+
+                // ========== 交换语言 ==========
+                const swapLangs = () => {
+                    const temp = sourceLang.value
+                    sourceLang.value = targetLang.value
+                    targetLang.value = temp
+                    // 同时交换文本
+                    if (translatedText.value) {
+                        sourceText.value = translatedText.value
+                        translatedText.value = ''
+                    }
+                }
+
+                // ========== 翻译 ==========
+                const doTranslate = async () => {
+                    if (!sourceText.value.trim() || translating.value) return
+                    translating.value = true
+                    translatedText.value = ''
+
+                    try {
+                        const langPair = `${sourceLang.value}|${targetLang.value}`
+                        const text = encodeURIComponent(sourceText.value)
+                        const url = `https://api.mymemory.translated.net/get?q=${text}&langpair=${langPair}`
+
+                        const res = await fetch(url)
+                        const data = await res.json()
+
+                        if (data.responseStatus === 200 || data.responseStatus === 403) {
+                            translatedText.value = data.responseData.translatedText
+                        } else {
+                            translatedText.value = '翻译失败，请稍后重试'
+                        }
+                    } catch (e) {
+                        translatedText.value = '网络错误，请检查网络连接后重试'
+                    } finally {
+                        translating.value = false
+                    }
+                }
+
+                // ========== 复制结果 ==========
+                const copyResult = async () => {
+                    if (!translatedText.value) return
+                    try {
+                        await navigator.clipboard.writeText(translatedText.value)
+                        showCopied.value = true
+                        setTimeout(() => { showCopied.value = false }, 2000)
+                    } catch {
+                        // Fallback
+                        const ta = document.createElement('textarea')
+                        ta.value = translatedText.value
+                        document.body.appendChild(ta)
+                        ta.select()
+                        document.execCommand('copy')
+                        document.body.removeChild(ta)
+                        showCopied.value = true
+                        setTimeout(() => { showCopied.value = false }, 2000)
+                    }
+                }
+
+                // ========== 名词库 ==========
+                const glossaryData = [
+                    { name: 'API', category: '计算机', definition: '应用程序接口（Application Programming Interface），是一组定义好的规则和协议，让不同的软件应用之间可以互相通信和交换数据。', related: 'REST, GraphQL, SDK' },
+                    { name: 'UI（用户界面）', category: '设计', definition: 'User Interface，用户与产品交互的视觉层面，包括按钮、图标、排版、颜色等所有用户能看到和操作的元素。', related: 'UX, GUI, HCI' },
+                    { name: 'UX（用户体验）', category: '设计', definition: 'User Experience，用户在使用产品或服务时的整体感受，包括易用性、效率、满意度和情感反应。', related: 'UI, 交互设计, 可用性' },
+                    { name: '开源（Open Source）', category: '计算机', definition: '一种软件开发模式，源代码对公众开放，任何人都可以查看、修改和分发。代表项目有 Linux、Vue.js、Python 等。', related: 'GitHub, GPL, MIT 协议' },
+                    { name: '块链（Blockchain）', category: '计算机', definition: '一种分布式账本技术，数据以"区块"形式存储，通过密码学链接成链。具有去中心化、不可篡改、可追溯等特性。', related: '比特币, 以太坊, 智能合约' },
+                    { name: '人工智能（AI）', category: '科技', definition: 'Artificial Intelligence，让计算机模拟人类智能的技术。包括机器学习、自然语言处理、计算机视觉等子领域。', related: '机器学习, 深度学习, 大语言模型' },
+                    { name: '云计算（Cloud Computing）', category: '计算机', definition: '通过互联网按需提供计算资源（服务器、存储、数据库、网络等），用户无需自建机房，按使用量付费。', related: 'AWS, Azure, SaaS, IaaS' },
+                    { name: '敏捷开发（Agile）', category: '管理', definition: '一种迭代式软件开发方法论，强调快速交付、拥抱变化、团队协作和持续改进。Scrum 和 Kanban 是常见框架。', related: 'Scrum, Sprint, DevOps' },
+                    { name: 'DevOps', category: '计算机', definition: 'Development + Operations 的组合词，强调开发团队和运维团队的协作，通过自动化工具链实现持续集成、持续交付（CI/CD）。', related: 'CI/CD, Docker, Kubernetes' },
+                    { name: '容器化（Containerization）', category: '计算机', definition: '将应用及其所有依赖打包到一个轻量级、可移植的容器中，确保应用在任何环境中都能一致运行。Docker 是最流行的容器工具。', related: 'Docker, Kubernetes, 微服务' },
+                    { name: '元宇宙（Metaverse）', category: '科技', definition: '一个虚拟的共享数字空间，融合了增强现实、虚拟现实和互联网，用户可以通过数字化身进行社交、工作和娱乐。', related: 'VR, AR, 数字孪生' },
+                    { name: 'SEO', category: '互联网', definition: '搜索引擎优化（Search Engine Optimization），通过优化网站结构、内容和外链，提高网站在搜索引擎结果中的排名。', related: 'SEM, 关键词, 反向链接' },
+                    { name: 'SaaS', category: '商业', definition: '软件即服务（Software as a Service），用户通过订阅方式在线使用软件，无需安装和维护。如 Notion、Figma、飞书。', related: 'PaaS, IaaS, 订阅制' },
+                    { name: '响应式设计', category: '设计', definition: '一种网页设计方法，使网站能够根据设备屏幕大小（手机、平板、桌面）自动调整布局和内容，提供最佳浏览体验。', related: '媒体查询, 弹性布局, 移动优先' },
+                    { name: 'Git', category: '计算机', definition: '分布式版本控制系统，用于跟踪文件变化和协作开发。可以记录每次修改、回退到历史版本、创建分支进行并行开发。', related: 'GitHub, GitLab, 分支管理' },
+                    { name: '机器学习（ML）', category: '科技', definition: 'Machine Learning，人工智能的分支，让计算机从数据中自动学习规律和模式，而不需要明确编程。分为监督学习、无监督学习和强化学习。', related: '深度学习, 神经网络, 训练数据' },
+                    { name: '大数据（Big Data）', category: '科技', definition: '指规模巨大、类型多样、增长速度快的数据集合。通过专业工具和技术进行分析挖掘，提取有价值的洞察。', related: 'Hadoop, Spark, 数据挖掘' },
+                    { name: 'HTTPS', category: '计算机', definition: '超文本传输安全协议，是 HTTP 的安全版本。通过 SSL/TLS 加密通信，保护用户数据不被窃取或篡改。浏览器地址栏会显示🔒图标。', related: 'SSL, TLS, 加密' },
+                    { name: '前端开发', category: '计算机', definition: '负责构建用户直接看到和交互的网页界面，涉及 HTML（结构）、CSS（样式）、JavaScript（交互）三大核心技术。', related: 'Vue, React, TypeScript' },
+                    { name: '后端开发', category: '计算机', definition: '负责服务器端的逻辑处理、数据库操作和 API 接口设计，为前端提供数据和服务支持。常用语言有 Java、Python、Go、Node.js。', related: '数据库, API, 服务器' },
+                    { name: '产品经理（PM）', category: '职业', definition: 'Product Manager，负责定义产品愿景、收集用户需求、确定功能优先级，协调设计、开发和运营团队，确保产品成功交付。', related: '需求文档, 原型, 迭代' },
+                    { name: 'MVP（最小可行产品）', category: '商业', definition: 'Minimum Viable Product，用最少的资源构建具备核心功能的产品版本，快速推向市场验证想法，根据用户反馈迭代优化。', related: '精益创业, 产品验证, 快速迭代' },
+                ]
+
+                // ========== 过滤词条 ==========
+                const filteredTerms = computed(() => {
+                    const q = glossarySearch.value.trim().toLowerCase()
+                    if (!q) return []
+                    return glossaryData.filter(term =>
+                        term.name.toLowerCase().includes(q) ||
+                        term.definition.toLowerCase().includes(q) ||
+                        term.category.toLowerCase().includes(q) ||
+                        (term.related && term.related.toLowerCase().includes(q))
+                    )
+                })
+
+                // ========== 高亮匹配文字 ==========
+                const highlightMatch = (text, query) => {
+                    if (!query.trim()) return text
+                    const escaped = query.replace(/[.*+?^${}()|[\]\\]/g, '\\$&')
+                    const regex = new RegExp(`(${escaped})`, 'gi')
+                    return text.replace(regex, '<span class="highlight">$1</span>')
+                }
+
+                return {
+                    activeTab,
+                    sourceText,
+                    translatedText,
+                    sourceLang,
+                    targetLang,
+                    translating,
+                    showCopied,
+                    glossarySearch,
+                    languages,
+                    swapLangs,
+                    doTranslate,
+                    copyResult,
+                    filteredTerms,
+                    highlightMatch,
+                }
+            }
+        }).mount('#app')
+    </script>
+</body>
+</html>
